@@ -13,7 +13,7 @@ La referencia es la [visión](docs/es/vision.md). Aquí va solo lo cerrado y lo 
 ## Nombre y documentación
 
 - [x] **B-001** Buscar un nombre más adecuado para el proyecto (D1).
-- [ ] **B-002** Traer los 2 commits nuevos de la base: botón «Copiar» en código y comandos, y enlaces nuevos del portal.
+- [x] **B-002** Traer los 2 commits nuevos de la base: botón «Copiar» en código y comandos, y enlaces nuevos del portal.
 - [ ] **B-003** Actualizar la descripción y la web del repositorio en GitHub, que aún son las de GraviQwen 4.
 - [ ] **B-004** Cambiar el nombre en la interfaz, el lanzador `.bat`, el acceso directo y el banner. Esperar a que se resuelva el [PR 1 de la base](https://github.com/0utKast/graviqwen4-local/pull/1) y hacerlo en un commit aparte.
 - [ ] **B-005** Decidir si `docs/es/README.md` pasa a ser un enlace: hoy repite casi entero el README de la raíz.

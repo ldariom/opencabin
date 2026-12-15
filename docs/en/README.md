@@ -43,7 +43,7 @@ Project-integrated coding agents reduce copy-and-paste between an editor and a c
 
 ## Interface
 
-The top bar selects a project, shows Git branch and dirty-file count, switches between read-only **Plan** and editable **Execute** modes, and chooses **Review** or **Auto** diff handling. The left panel contains files, sessions, and saved plans. The central chat streams reasoning, tool events, images, and short videos. The right panel handles command approvals, diffs, and file previews. The bottom bar shows VRAM, RAM, tokens/s, context use, GPU activity, model profile, and WebSocket state.
+The top bar selects a project, shows Git branch and dirty-file count, switches between read-only **Plan** and editable **Execute** modes, and chooses **Review** or **Auto** diff handling. The left panel contains files, sessions, and saved plans. The central chat streams reasoning, tool events, images, and short videos, and code blocks and commands have a **Copy** button. The right panel handles command approvals, diffs, and file previews. The bottom bar shows VRAM, RAM, tokens/s, context use, GPU activity, model profile, and WebSocket state.
 
 See the [technical architecture report](technical-report.md) for design rationale and limitations.
 
@@ -132,4 +132,4 @@ scripts/      Setup, calibration, benchmarks, launchers
 
 ## License
 
-This fork uses the same **MIT License** as the [original project](https://github.com/0utKast/graviqwen4-local). The original 0utKast copyright and license notice remain in [LICENSE](../../LICENSE).
+This fork uses the same **MIT License** as the [original project](https://github.com/0utKast/graviqwen4-local). The original 0utKast copyright and license notice remain in [LICENSE](../../LICENSE). If you build tools or workflows on top of it, the author asks you to link to their repository and to their portal, [Outkast Dispatch](https://videotutoriales.com/).
