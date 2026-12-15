@@ -1,16 +1,42 @@
-# GraviQwen 4: Agente local
+# opencabin
 
 > El [README principal en español](../../README.md) está en la raíz. También puedes [leerlo en inglés](../en/README.md).
+
+**Un arnés local para tu agente de frontera.** Recupera el contexto en tu equipo, lo adelgaza y se lo entrega al agente cuando le hace falta, para que gaste menos tokens en buscar y leer.
+
+Está basado en [GraviQwen 4](https://github.com/0utKast/graviqwen4-local), de [0utKast](https://github.com/0utKast), y sigue siendo un fork de ese proyecto. Conserva la misma licencia MIT y el aviso de derechos de autor original.
+
+> **Estado:** hoy funciona el agente local con su cabina visual, que viene de GraviQwen 4. La entrega de contexto a un agente de frontera está en diseño.
+
+## La idea
+
+Un agente de frontera, como Claude Code o Codex, gasta muchos tokens en orientarse: busca archivos, los abre enteros y lee salidas largas. opencabin se coloca a su alrededor **como una armadura**: no lo sustituye ni decide por él, pero hace que llegue a la tarea con el contexto ya preparado.
+
+| Paso | Qué hace | Estado |
+| :--- | :--- | :--- |
+| **Recuperar** | Reúne archivos, búsquedas, salidas de comandos y capturas | Funciona para el agente local |
+| **Adelgazar** | Se queda con lo que afecta a la tarea y conserva la fuente | Parcial: resume conversaciones largas y corta salidas |
+| **Autorizar** | Comprueba qué puede salir de tu equipo | Parcial: aprueba comandos y cambios de archivos |
+| **Entregar** | Da el contexto al agente en el momento en que lo va a usar | En diseño |
+| **Medir** | Compara los tokens del agente con y sin opencabin | En diseño |
+
+El arnés es local, pero el agente de frontera no: lo que se le entregue saldrá de tu equipo hacia su proveedor. La [visión del proyecto](vision.md) explica cada paso, los límites y las decisiones abiertas.
+
+**Seguridad:** esta aplicación local no incorpora autenticación para la API ni el servidor del modelo. Los lanzadores limitan la escucha a `127.0.0.1`; no expongas sus puertos a la red ni la publiques mediante túneles o proxies sin añadir antes un control de acceso adecuado.
+
+---
+
+## La base: GraviQwen 4
 
 ![GraviQwen 4: Agente local](../../assets/graviqwen4_banner.webp)
 
 Entorno de desarrollo agéntico multimodal **100 % local y sin coste por token**, impulsado por **`Qwen4-35B-A3B` (`UD-IQ3_XXS` + `mmproj-F16.gguf`)** sobre `llama.cpp` CUDA en Windows 11, con backend FastAPI + WebSocket y cabina visual ultraligera en React + TypeScript.
 
-Este repositorio es un [fork](https://github.com/ldariom/graviqwen4-local) del proyecto original [0utKast/graviqwen4-local](https://github.com/0utKast/graviqwen4-local). Conserva la misma licencia MIT y el aviso de derechos de autor original.
+El resto de esta guía describe esa base, que es lo que se instala hoy. La interfaz y el lanzador conservan el nombre GraviQwen 4, y los controles están en inglés.
 
-* **Portal central — Outkast Dispatch:** [https://0utkast.github.io/](https://0utkast.github.io/)
+* **Portal central — Outkast Dispatch:** [https://videotutoriales.com/](https://videotutoriales.com/)
 * **Vídeo 4K en YouTube (explicación paso a paso + 2 pruebas reales):** [https://youtu.be/FlAcvQ-Yep0](https://youtu.be/FlAcvQ-Yep0)
-* **Noticia y resumen bilingüe en La Central:** [https://0utkast.github.io/posts/graviqwen4-agente-local.html](https://0utkast.github.io/posts/graviqwen4-agente-local.html)
+* **Noticia y resumen bilingüe en La Central:** [https://videotutoriales.com/posts/graviqwen4-agente-local.html](https://videotutoriales.com/posts/graviqwen4-agente-local.html)
 * **Repositorio de demostración (clonado y levantado en el vídeo):** [0utKast/oreilly-pulse-webgpu](https://github.com/0utKast/oreilly-pulse-webgpu)
 
 ---
@@ -54,8 +80,8 @@ Trabajar con **agentes de programación** integrados en el proyecto multiplica l
 
 ### 1. Clonar el repositorio e instalar dependencias del backend y frontend
 ```powershell
-git clone https://github.com/ldariom/graviqwen4-local.git
-Set-Location .\graviqwen4-local
+git clone https://github.com/ldariom/opencabin.git
+Set-Location .\opencabin
 
 # Dependencias del backend Python (en entorno aislado uv)
 uv sync --directory .\backend

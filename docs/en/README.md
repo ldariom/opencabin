@@ -1,21 +1,43 @@
-# GraviQwen 4: Local Agent
+# opencabin
+
+**A local harness for your frontier agent.** It retrieves context on your machine, trims it, and hands it to the agent when the agent needs it, so that fewer tokens go into searching and reading.
+
+It is based on [GraviQwen 4](https://github.com/0utKast/graviqwen4-local) by [0utKast](https://github.com/0utKast) and remains a fork of that project. It retains the original MIT license and copyright notice.
+
+> **Status:** the local agent and its visual interface, inherited from GraviQwen 4, work today. Delivering context to a frontier agent is still being designed.
+
+**Language:** The [Spanish README](../../README.md) at the repository root is the primary version. This is its concise English counterpart. Additional documentation is available in [English](./) and [Spanish](../es/). Historical benchmark JSON and persistent-memory journals retain their original evidence.
+
+## The idea
+
+A frontier agent such as Claude Code or Codex spends many tokens getting its bearings: it searches for files, opens them whole, and reads long output. opencabin goes around it **like a suit of armor**: it does not replace the agent or decide for it, but the agent reaches the task with its context already prepared.
+
+| Step | What it does | Status |
+| --- | --- | --- |
+| **Retrieve** | Gathers files, search results, command output, and screenshots | Works for the local agent |
+| **Trim** | Keeps what affects the task, along with its source | Partial: summarizes long conversations and cuts output |
+| **Authorize** | Checks what may leave your machine | Partial: approves commands and file changes |
+| **Deliver** | Gives the context to the agent at the moment it will use it | In design |
+| **Measure** | Compares the agent's tokens with and without opencabin | In design |
+
+The harness is local, but the frontier agent is not: whatever it receives will leave your machine for its provider. The [project vision](vision.md) explains each step, the limits, and the open decisions.
+
+**Security:** this local application does not authenticate access to its API or model server. The launch scripts bind to `127.0.0.1`; do not expose their ports to a network, tunnel, or proxy without adding appropriate access controls first.
+
+## The base: GraviQwen 4
 
 ![GraviQwen 4: Local Agent](../../assets/graviqwen4_banner.webp)
 
 A multimodal, **fully local coding-agent workspace with no per-token fees**, powered by **Qwen4-35B-A3B** (`UD-IQ3_XXS` plus `mmproj-F16.gguf`) on CUDA-enabled `llama.cpp` for Windows 11. It combines a FastAPI/WebSocket backend with a lightweight React + TypeScript interface.
 
-This repository is a [fork](https://github.com/ldariom/graviqwen4-local) of the original [0utKast/graviqwen4-local](https://github.com/0utKast/graviqwen4-local). It retains the original MIT license and copyright notice.
+The rest of this guide describes that base, which is what you install today. The interface and the launcher keep the GraviQwen 4 name.
 
-**Security:** this local application does not authenticate access to its API or model server. The launch scripts bind to `127.0.0.1`; do not expose their ports to a network, tunnel, or proxy without adding appropriate access controls first.
-
-**Language:** The [Spanish README](../../README.md) at the repository root is the primary version. This is its concise English counterpart. Additional documentation is available in [English](./) and [Spanish](../es/). Historical benchmark JSON and persistent-memory journals retain their original evidence.
-
-- [Outkast Dispatch](https://0utkast.github.io/) — project portal
+- [Outkast Dispatch](https://videotutoriales.com/) — project portal
 - [4K walkthrough and two real tests](https://youtu.be/FlAcvQ-Yep0)
-- [Bilingual news summary](https://0utkast.github.io/posts/graviqwen4-agente-local.html)
+- [Bilingual news summary](https://videotutoriales.com/posts/graviqwen4-agente-local.html)
 - [Demo repository](https://github.com/0utKast/oreilly-pulse-webgpu)
 
-## Why it exists
+## Why GraviQwen 4 exists
 
 Project-integrated coding agents reduce copy-and-paste between an editor and a chat. This local setup aims to make daily use affordable: the mixture-of-experts model activates only about 3B parameters per token, and the marginal token cost is zero after local setup. It is not a one-click substitute for developer judgment: review diffs, run real tests, and iterate.
 
@@ -34,8 +56,8 @@ See the [technical architecture report](technical-report.md) for design rational
 ## Install
 
 ```powershell
-git clone https://github.com/ldariom/graviqwen4-local.git
-Set-Location .\graviqwen4-local
+git clone https://github.com/ldariom/opencabin.git
+Set-Location .\opencabin
 
 uv sync --directory .\backend
 Push-Location .\frontend; npm install; Pop-Location
