@@ -6,95 +6,120 @@
 | Fecha | 2026-12-15 |
 | Otros idiomas | [English](../en/vision.md) |
 
-opencabin es un arnés local para agentes de frontera. Recupera el contexto en tu equipo, lo adelgaza y se lo entrega al agente cuando le hace falta, para que gaste menos tokens en buscar y leer.
+opencabin es una cabina local para trabajar con agentes de programación. Eliges qué agente hace el trabajo, local o remoto, y alrededor del chat tienes herramientas para seguir la conversación y conservar su contexto.
 
 ## El problema
 
-Un agente de frontera, como Claude Code o Codex, dedica parte de su trabajo a orientarse: busca archivos, los abre enteros y lee salidas largas de pruebas y compilaciones. Todo eso ocupa su ventana de contexto y se paga en tokens, aunque al final solo importen unas pocas líneas.
+- **Cada agente vive en su programa.** Pasar de un modelo local a Claude Code obliga a cambiar de ventana y a dejar atrás la conversación.
+- **Las respuestas son largas.** Después de varios turnos cuesta recordar qué se pidió, qué se respondió y qué está esperando una decisión.
+- **Las conversaciones no se conocen entre sí.** Lo que se decide en una hay que copiarlo a mano en la otra.
 
-Buena parte de ese trabajo previo no necesita un modelo de frontera. Lo pueden hacer unas reglas sencillas o un modelo pequeño que corre en tu equipo.
+## El modelo: cabina, agentes y herramientas
 
-## Una armadura para el agente
-
-opencabin se coloca alrededor del agente, como una armadura. El agente sigue siendo el mismo y decide igual que antes, pero llega a la tarea mejor equipado.
-
-- **No sustituye al agente ni a su programa.** A menudo se llama «arnés» al programa que ejecuta al agente. opencabin es otra capa, que se pone por fuera de ese programa.
-- **Sirve para un agente o para varios.** El contexto se prepara una vez, y cada agente recibe solo la parte que necesita para su tarea.
-- **No encierra al agente.** Si el contexto recibido no le basta, puede abrir el original.
-
-## Cómo funciona
-
-```text
-  tu equipo                                                    proveedor del modelo
-┌───────────────────────────────────────────────────────┐    ┌──────────────────────┐
-│ recuperar  →  adelgazar  →  autorizar  →  entregar ───┼──→ │  agente de frontera  │
-│     ↑                                        │        │    └──────────────────────┘
-│     └───────────────── medir ←───────────────┘        │
-└───────────────────────────────────────────────────────┘
-```
-
-1. **Recuperar:** reunir lo que puede servir para la tarea, como archivos, resultados de búsqueda, salidas de comandos, capturas y decisiones anteriores.
-2. **Adelgazar:** quedarse con lo que afecta a la tarea. Primero con reglas y, donde no lleguen, con el modelo local.
-3. **Autorizar:** comprobar qué puede salir del equipo.
-4. **Entregar:** dar el contexto al agente en el momento en que lo va a usar.
-5. **Medir:** comparar lo que gasta el agente con y sin opencabin.
-
-### Qué lleva un paquete de contexto
-
-- **Lo necesario para la tarea**, no un resumen general del proyecto.
-- **La fuente de cada dato:** archivo y líneas, o comando ejecutado, para que el agente pueda comprobarlo.
-- **La versión de la que sale:** un paquete hecho antes del último cambio puede estar caducado.
-- **Lo que se ha dejado fuera**, para que el agente sepa que existe y pueda pedirlo.
-
-## El momento correcto
-
-El contexto puede llegar de dos formas:
-
-- **El agente lo pide.** opencabin ofrece una herramienta de consulta, por ejemplo con MCP, y el agente la llama cuando la necesita.
-- **opencabin se adelanta.** Lo entrega en un punto fijo del trabajo, mediante los *hooks* del programa del agente, si los tiene.
-
-| Momento | Qué recibiría el agente |
+| Pieza | Qué es |
 | --- | --- |
-| Al empezar una tarea | Los archivos y las decisiones que le afectan, con sus rutas |
-| Antes de editar un archivo | Quién lo usa y qué pruebas lo cubren |
-| Al ejecutar un comando con mucha salida | Los errores y las líneas que importan, en lugar del registro completo |
-| Al pasar el trabajo a otro agente o a otra sesión | Qué está hecho, qué se ha decidido y qué queda |
+| **Cabina** | El lugar donde trabajas: proyecto, sesiones, chat, cambios y aprobaciones |
+| **Agente** | Quien hace el trabajo en cada sesión. Puede ser local o remoto |
+| **Herramientas** | Lo que te ayuda mientras conversas, sea cual sea el agente |
 
-Solo se ahorra si el contenido pasa por opencabin **antes** de llegar al agente. Resumir un registro que el agente ya ha leído no recupera esos tokens.
+El modelo que usa una herramienta no tiene por qué ser el del chat. Por ejemplo, Claude puede hacer el trabajo mientras un modelo local resume sus respuestas.
+
+## Qué extiende de GraviQwen 4
+
+[GraviQwen 4](https://github.com/0utKast/graviqwen4-local), de 0utKast, demuestra que se puede programar con un agente en el propio equipo y sin pagar por token. opencabin conserva ese agente y su cabina, y los abre a otros agentes.
+
+| En GraviQwen 4 | En opencabin |
+| --- | --- |
+| Un agente: Qwen, en tu equipo | Varios agentes: Qwen sigue, y se suma Claude Code |
+| El modelo local hace el trabajo | El modelo local puede hacer el trabajo o ayudar a seguir el de otro agente |
+| Un resumen automático cuando la sesión es muy larga | Un resumen de cada pregunta y su respuesta |
+| Sesiones independientes | Grupos de conversaciones que comparten contexto |
+
+Los arreglos que también sirvan a GraviQwen 4 se proponen en su repositorio.
+
+## Claude Code como agente del chat
+
+La cabina abre el Claude Code que la persona ya tiene instalado y le pasa los mensajes. La respuesta, las herramientas que usa y los permisos que pide se ven en la cabina.
+
+- **Cuenta:** cada persona usa su propia instalación y su propia cuenta. Con un plan de suscripción, el uso [cuenta para los límites de ese plan](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan).
+- **Inicio de sesión:** se hace en Claude Code, no en opencabin. opencabin no lo ofrece ni guarda credenciales, y usa el programa sin modificar, como piden las [condiciones de Anthropic](https://code.claude.com/docs/en/legal-and-compliance).
+- **Modelo:** Sonnet 5.5 por defecto, y se puede cambiar. Requiere [Claude Code 2.1.284 o posterior](https://code.claude.com/docs/en/model-config).
+
+opencabin es un proyecto independiente, sin relación con Anthropic.
+
+Más adelante se podrán añadir otros agentes, como Copilot CLI y Codex.
+
+## Las herramientas
+
+### 1. Resumen de cada turno
+
+Junto a cada pregunta y su respuesta aparecen unas pocas líneas:
+
+> **Pediste:** que las pruebas no dependan de la red.
+> **Respondió:** ha sustituido las llamadas reales por datos guardados en 3 archivos. Las pruebas pasan.
+> **Te toca:** decidir si se borran los datos antiguos.
+
+El modelo que escribe el resumen se elige aparte. La respuesta original sigue siempre a la vista.
+
+### 2. Grupos de conversaciones
+
+Un grupo une dos o más conversaciones para que cada una conozca el contexto de las demás, desde su primer mensaje. Pueden ser conversaciones de Claude Code abiertas en sitios distintos, por ejemplo una en VS Code y otra en la consola. Escribas donde escribas, no hace falta poner al día al agente.
+
+Los grupos se crean en una pestaña nueva, **Chats**, junto a las de archivos, sesiones y planes. Primero se le da un nombre al grupo y después se le añaden las conversaciones:
+
+| Modelo | Conversación | |
+| --- | --- | --- |
+| Sonnet 5.5 ▾ | Conversación abierta en VS Code ▾ | ✓ ✕ |
+| Sonnet 5.5 ▾ | Conversación abierta en la consola ▾ | ✓ ✕ |
+
+El modelo elegido determina qué conversaciones se ofrecen: con uno de Claude, las guardadas por Claude Code; con Qwen, las de la cabina.
+
+Por detrás ocurre esto:
+
+1. **Cada conversación tiene una ficha:** objetivo, decisiones, estado y asuntos pendientes. La primera se prepara leyendo la conversación desde el principio, y después se actualiza con cada turno.
+2. **Con el primer mensaje tras unirse al grupo,** el agente recibe las fichas de las demás.
+3. **Con cada mensaje posterior,** recibe solo lo que ha cambiado desde la última vez.
+4. **Si necesita más detalle,** puede pedir el turno original.
+
+No se copia la conversación entera porque llenaría la ventana de contexto y gastaría más.
+
+En las conversaciones abiertas fuera de la cabina, la entrega se hace con los [*hooks*](https://code.claude.com/docs/en/hooks) de Claude Code: antes de cada mensaje consultan a la cabina y añaden el contexto. Si la cabina está cerrada, la conversación sigue con normalidad, pero sin ese contexto.
+
+### 3. Después: preparar el contexto de una tarea
+
+Un agente gasta parte de su trabajo en orientarse: busca archivos, los abre enteros y lee salidas largas. opencabin puede prepararle antes lo que necesita, **como una armadura**: el agente es el mismo, pero llega mejor equipado.
+
+Para recortar la salida de los comandos ya existen herramientas como [RTK](https://github.com/rtk-ai/rtk). Es mejor usarlas que rehacerlas.
 
 ## Qué hay hoy y qué falta
 
-El punto de partida es el agente local de [GraviQwen 4](https://github.com/0utKast/graviqwen4-local), de 0utKast. Ya resuelve una parte de cada paso, pero para su propio uso.
-
-| Paso | Lo que ya funciona | Lo que falta |
+| Pieza | Lo que ya funciona, heredado de GraviQwen 4 | Lo que falta |
 | --- | --- | --- |
-| Recuperar | El agente local busca y lee archivos, ejecuta comandos y analiza imágenes y vídeos cortos | Hacerlo por encargo de otro agente |
-| Adelgazar | Resume sus conversaciones largas y corta las salidas a partir de 12.000 caracteres | Elegir lo importante en vez de cortar por longitud, y conservar la fuente |
-| Autorizar | Una persona aprueba comandos y cambios de archivos | Decidir qué contexto puede salir del equipo |
-| Entregar | Nada: hay que copiar y pegar | La conexión con el agente de frontera |
-| Medir | Velocidad, memoria y contexto del modelo local | Los tokens del agente de frontera |
+| Cabina | Proyecto, sesiones, chat, cambios, aprobaciones y telemetría | Elegir el agente de cada sesión |
+| Agente | Qwen, en tu equipo | Claude Code y otros agentes |
+| Resumen | Automático, solo en sesiones muy largas de Qwen | El de cada turno, con el modelo que elijas |
+| Grupos | La pestaña Chats y las fichas, añadidas por opencabin | La entrega de las fichas a las demás conversaciones |
 
 ## Cómo sabremos que funciona
 
-Se repite la misma tarea con y sin opencabin, varias veces, y se compara:
-
-- si la tarea queda bien resuelta;
-- los tokens del agente de frontera: entrada, salida y caché por separado, porque no cuestan lo mismo;
-- el tiempo total, incluido el que tarda el modelo local en preparar el contexto;
-- cuántas veces el agente vuelve a abrir el original porque el paquete no le bastó.
-
-Funciona si el agente gasta menos tokens **sin resolver peor la tarea**. Un paquete pequeño que obliga a releerlo todo no es un ahorro.
+- **Claude Code en el chat:** la misma tarea se puede lanzar con Qwen y con Claude Code, y en los dos casos se ven la respuesta, las herramientas y los permisos.
+- **Resumen:** leyendo solo el resumen se sabe qué queda pendiente. Al compararlo con el original, no falta nada que cambie una decisión.
+- **Grupo:** lo que se decide en una conversación se puede preguntar en cualquier otra del grupo sin copiar nada. Si la decisión cambia, las demás responden con la nueva.
+- **Coste:** se mide cuántos tokens añade el grupo a cada mensaje.
 
 ## Límites
 
-- **Menos tokens, no cero.** El agente sigue leyendo el paquete y razonando sobre él.
-- **El arnés es local; el agente de frontera, no.** Lo que se le entrega sale del equipo hacia su proveedor. Por eso autorizar va antes de entregar, y las claves y los datos privados deben quedarse fuera.
-- **El modelo local se equivoca.** Puede omitir algo importante o entenderlo mal. La fuente de cada dato permite detectarlo.
+- **Con un agente remoto, el contenido sale del equipo.** Lo mismo pasa con su ficha: unir una conversación local con una de Claude envía la ficha local a Anthropic. La cabina debe avisar antes.
+- **Un resumen puede equivocarse.** Puede omitir algo importante o entenderlo mal, y la ficha hereda ese error. Por eso cada dato conserva el turno del que sale.
+- **Conocer el contexto no es recordarlo todo.** El agente recibe la ficha, no la conversación completa.
+- **Los cambios llegan con el siguiente mensaje.** Una respuesta que ya está en marcha no se entera de lo que pasa en las demás conversaciones.
+- **Las condiciones de los planes pueden cambiar.** El uso de una suscripción desde otros programas depende de cada proveedor.
 
 ## Decisiones abiertas
 
-- **Primer caso.** Propuesta: las salidas largas de pruebas y compilaciones, porque el ahorro se mide con facilidad y el resultado se comprueba contra el registro original.
-- **Primer agente de frontera** que se conecta, y si el contexto se pide o se adelanta.
-- **Autorización.** Revisar cada paquete a mano es seguro, pero lento. La alternativa son reglas por proyecto y revisión manual solo para lo que quede fuera de ellas.
+- **Modelo de los resúmenes.** Propuesta: Qwen, porque no gasta el plan ni envía nada fuera.
+- **Conversaciones de proyectos distintos.** Propuesta: permitirlas, mostrando primero las del proyecto abierto y siempre la carpeta de cada una.
+- **Contradicciones.** Si dos conversaciones deciden cosas opuestas, mostrar ambas con su fecha y que decida la persona.
+- **Una conversación en varios grupos.** Propuesta: solo en uno a la vez, para saber siempre qué contexto recibe.
 
 El seguimiento está en el [backlog](../../BACKLOG.md).

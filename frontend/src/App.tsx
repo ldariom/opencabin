@@ -3,10 +3,12 @@ import { api, buildSessionWsUrl } from './api';
 import { playApprovalChime, playDoneChime, playErrorTone, unlockAudio } from './sound';
 import { ChatPane } from './components/ChatPane';
 import { ContextPanel, type RightPanelTab } from './components/ContextPanel';
+import { GroupPane } from './components/GroupPane';
 import { OpenProjectModal } from './components/OpenProjectModal';
-import { Sidebar } from './components/Sidebar';
+import { Sidebar, type SidebarTab } from './components/Sidebar';
 import { TelemetryBar } from './components/TelemetryBar';
 import { TopBar } from './components/TopBar';
+import { useChatGroups } from './useChatGroups';
 import type {
   AgentMode,
   Artifact,
@@ -61,6 +63,10 @@ export function App() {
   const [rightTab, setRightTab] = useState<RightPanelTab>('actions');
   const [viewer, setViewer] = useState<ViewerTarget>(null);
   const [selectedFilePath, setSelectedFilePath] = useState<string | null>(null);
+
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>('files');
+  const chatsOpen = sidebarTab === 'chats';
+  const chatGroups = useChatGroups(chatsOpen);
 
   const [projectModalOpen, setProjectModalOpen] = useState(false);
   const [telemetry, setTelemetry] = useState<Telemetry | null>(null);
@@ -559,6 +565,17 @@ export function App() {
     }
   }, [pendingCount, isRunning]);
 
+  function showViewer() {
+    setPanelOpen(true);
+    setRightTab('viewer');
+  }
+
+  function handleChangeSidebarTab(tab: SidebarTab) {
+    setSidebarTab(tab);
+    // The viewer shows the brief of the open conversation, unless an approval is waiting
+    if (tab === 'chats' && pendingCount === 0) setRightTab('viewer');
+  }
+
   function handleToggleSound() {
     setSoundEnabled((prev) => {
       const next = !prev;
@@ -589,7 +606,9 @@ export function App() {
         telemetry={telemetry}
       />
 
-      <div className={`workspace-grid ${panelOpen ? '' : 'panel-collapsed'}`}>
+      <div
+        className={`workspace-grid ${panelOpen ? '' : 'panel-collapsed'} ${chatsOpen ? 'chats-open' : ''}`}
+      >
         <Sidebar
           tree={tree}
           selectedFilePath={selectedFilePath}
@@ -610,6 +629,19 @@ export function App() {
             setRightTab('viewer');
           }}
           hasProject={Boolean(activeProject)}
+          tab={sidebarTab}
+          onChangeTab={handleChangeSidebarTab}
+          groups={chatGroups.groups}
+          activeGroupId={chatGroups.creating ? null : (chatGroups.selected?.id ?? null)}
+          onSelectGroup={chatGroups.select}
+          onCreateGroup={chatGroups.startNew}
+        />
+
+        <GroupPane
+          key={chatGroups.creating ? 'new' : (chatGroups.selected?.id ?? 'none')}
+          state={chatGroups}
+          projectRoot={activeProject?.root_path ?? null}
+          onShowBrief={showViewer}
         />
 
         <ChatPane
@@ -650,10 +682,11 @@ export function App() {
             onChangeTab={setRightTab}
             diffs={diffs}
             commands={commands}
-            viewer={viewer}
+            viewer={chatsOpen ? chatGroups.viewer : viewer}
             onDecideDiff={handleDecideDiff}
             onRevertDiff={handleRevertDiff}
             onDecideCommand={handleDecideCommand}
+            onRetryBrief={chatGroups.retryBrief}
           />
         )}
       </div>

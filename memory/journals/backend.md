@@ -91,3 +91,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `backend
 - **Causa Raíz:** La regla 3 de build_system_prefix ("usa `;` y comprueba `$LASTEXITCODE`") inducia a encadenar con `;`, y is_readonly_command descarta cualquier comando con metacaracteres, asi que un pytest de solo lectura pasaba a requerir aprobacion humana. Sin humano, wait_for_command espera 600 s y lo registra como rechazado por el usuario. Ademas el test E2E dependia, sin declararlo, de pytest en el Python del sistema, y el comando del README apuntaba a una ruta inexistente (.\backend\tests combinado con --directory .\backend).
 - **Solución Determinista:** Reescribir la regla 3 en agent_loop.py: un unico comando por llamada, el resultado de run_command ya incluye exit_code/stdout/stderr, no anadir `; echo $LASTEXITCODE`, encadenar con `;` solo si es imprescindible. La allowlist no cambia. En el test E2E: timeout de aprobacion de 15 s (functools.partial sobre approvals.wait_for_command) y pytest.skip con mensaje claro si python -m pytest --version falla en el entorno limpio del usuario. Corregir la ruta del comando E2E en README.md.
 - **Evidencia de Verificación (Provenance):** A/B del turno 1 del E2E (regla antigua vs nueva, temperature 0.1), turnos que exigieron aprobacion manual: UD-IQ3_XXS con --n-cpu-moe 28 -> 5/6 vs 0/6; UD-IQ3_XXS todo en GPU -> 8/8 vs 0/8; UD-IQ4_XS todo en GPU -> 8/8 vs 0/8 (calc.py corregido en los 44 turnos). test_e2e_live_qwen4.py: 1 failed en 616.15 s antes (UD-IQ4_XS); despues 1 passed en 22.96 s con el perfil de referencia (UD-IQ3_XXS, --n-cpu-moe 28) y 1 passed en 16.87 s con UD-IQ4_XS, con python -m pytest autoaprobado y exit_code 0; 1 skipped en 0.70 s sin pytest en el PATH; suite 16 passed + 1 skipped.
+
+---
+
+## [QW4-EP-014] Leer conversaciones guardadas de Claude Code: los mensajes en cola no son registros `user` y una propuesta puede pasar por decision
+- **Estado:** `VERIFIED`
+- **Fecha:** `2026-12-15`
+- **Ámbito:** `backend`
+- **Entorno / Herramientas:** `Windows 11, Claude Code 2.1.280, 18 conversaciones .jsonl reales, Qwen4-35B-A3B UD-IQ4_XS en llama-server, FastAPI + SQLite`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** La ficha de una conversacion puede omitir lo que la persona escribio mientras Claude trabajaba, y listar en "decisions" una propuesta del agente que nadie acepto.
+- **Trampa Semántica (Hipótesis Descartadas):** Suponer que todo lo que escribe la persona esta en registros `type: user`: de 172 `queued_command`, 18 eran de una persona y ninguno estaba repetido como `user`. Tampoco basta con pedir en el prompt que no incluya propuestas sin aceptar: Qwen las incluyo igualmente.
+- **Causa Raíz:** Claude Code guarda los mensajes en cola como `type: attachment` con `attachment.type: queued_command` y `origin.kind: human`; el resto de `queued_command` son avisos de tareas o de otros agentes. El formato es interno y puede cambiar entre versiones.
+- **Solución Determinista:** `read_turns` en claude_sessions.py incluye los `queued_command` con `origin.kind == "human"` y descarta subagentes, resumenes de compactacion, errores de API y etiquetas inyectadas. En briefs.py el esquema JSON obliga a marcar cada decision con `accepted`, y el codigo mueve a `pending` las que no lo estan; los numeros de turno que no existen se eliminan.
+- **Evidencia de Verificación (Provenance):** pytest 33 passed + 1 skipped; dos fichas reales revisadas contra su conversacion (22 turnos en 8,7 s y 4 turnos en 3,1 s), con la propuesta sin aceptar en pendientes; recorrido completo de la pestana Chats en Edge sin errores de consola; tsc y vite build en verde.

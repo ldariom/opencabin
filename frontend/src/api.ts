@@ -1,10 +1,17 @@
 import type {
   AgentMode,
   Attachment,
+  BriefState,
+  ChatAgent,
+  ChatGroup,
+  ChatModel,
   CommandApproval,
+  Conversation,
+  ConversationRef,
   DecisionType,
   DiffProposal,
   FileTreeEntry,
+  GroupChatInput,
   Project,
   ReasoningEffort,
   Session,
@@ -27,6 +34,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(msg);
   }
   return (await resp.json()) as T;
+}
+
+function sendJson<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown): Promise<T> {
+  return request<T>(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 export function buildSessionWsUrl(sessionId: string): string {
@@ -136,4 +151,31 @@ export const api = {
       body: form,
     });
   },
+
+  listChatModels: () => request<ChatModel[]>('/api/chat-models'),
+
+  listConversations: (agent: ChatAgent) =>
+    request<Conversation[]>(`/api/conversations?agent=${agent}`),
+
+  listGroups: () => request<ChatGroup[]>('/api/groups'),
+
+  createGroup: (name: string) => sendJson<ChatGroup>('POST', '/api/groups', { name }),
+
+  renameGroup: (groupId: string, name: string) =>
+    sendJson<ChatGroup>('PATCH', `/api/groups/${groupId}`, { name }),
+
+  deleteGroup: (groupId: string) =>
+    request<{ ok: boolean }>(`/api/groups/${groupId}`, { method: 'DELETE' }),
+
+  addGroupChat: (groupId: string, chat: GroupChatInput) =>
+    sendJson<ChatGroup>('POST', `/api/groups/${groupId}/chats`, chat),
+
+  replaceGroupChat: (groupId: string, chatId: string, chat: GroupChatInput) =>
+    sendJson<ChatGroup>('PUT', `/api/groups/${groupId}/chats/${chatId}`, chat),
+
+  removeGroupChat: (groupId: string, chatId: string) =>
+    request<ChatGroup>(`/api/groups/${groupId}/chats/${chatId}`, { method: 'DELETE' }),
+
+  syncBriefs: (conversations: ConversationRef[], retry = false) =>
+    sendJson<BriefState[]>('POST', '/api/briefs/sync', { conversations, retry }),
 };

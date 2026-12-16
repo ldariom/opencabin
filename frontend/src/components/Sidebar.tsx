@@ -1,14 +1,10 @@
-import { useState } from 'react';
 import {
   FileCode2,
-  FileText,
   Folder,
-  FolderTree,
-  MessageSquare,
   Plus,
   RefreshCw,
 } from 'lucide-react';
-import type { Artifact, FileTreeEntry, Session } from '../types';
+import type { Artifact, ChatGroup, FileTreeEntry, Session } from '../types';
 
 interface SidebarProps {
   tree: FileTreeEntry[];
@@ -22,9 +18,22 @@ interface SidebarProps {
   artifacts: Artifact[];
   onSelectArtifact: (artifact: Artifact) => void;
   hasProject: boolean;
+  tab: SidebarTab;
+  onChangeTab: (tab: SidebarTab) => void;
+  groups: ChatGroup[];
+  activeGroupId: string | null;
+  onSelectGroup: (groupId: string) => void;
+  onCreateGroup: () => void;
 }
 
-type SidebarTab = 'files' | 'sessions' | 'artifacts';
+export type SidebarTab = 'files' | 'sessions' | 'artifacts' | 'chats';
+
+const TABS: Array<[SidebarTab, string]> = [
+  ['files', 'Files'],
+  ['sessions', 'Sessions'],
+  ['artifacts', 'Plans'],
+  ['chats', 'Chats'],
+];
 
 export function Sidebar({
   tree,
@@ -38,42 +47,28 @@ export function Sidebar({
   artifacts,
   onSelectArtifact,
   hasProject,
+  tab,
+  onChangeTab,
+  groups,
+  activeGroupId,
+  onSelectGroup,
+  onCreateGroup,
 }: SidebarProps) {
-  const [tab, setTab] = useState<SidebarTab>('files');
-
   return (
     <aside className="sidebar" aria-label="Explorer and sessions">
       <div className="tab-strip" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'files'}
-          className={tab === 'files' ? 'active' : ''}
-          onClick={() => setTab('files')}
-        >
-          <FolderTree size={13} />
-          <span>Files</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'sessions'}
-          className={tab === 'sessions' ? 'active' : ''}
-          onClick={() => setTab('sessions')}
-        >
-          <MessageSquare size={13} />
-          <span>Sessions</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'artifacts'}
-          className={tab === 'artifacts' ? 'active' : ''}
-          onClick={() => setTab('artifacts')}
-        >
-          <FileText size={13} />
-          <span>Plans</span>
-        </button>
+        {TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={tab === id ? 'active' : ''}
+            onClick={() => onChangeTab(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {tab === 'files' && (
@@ -184,6 +179,38 @@ export function Sidebar({
                 </button>
               ))
             )}
+          </div>
+        </>
+      )}
+
+      {tab === 'chats' && (
+        <>
+          <div className="sidebar-toolbar">
+            <span>GROUPS ({groups.length})</span>
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ padding: '3px 8px', fontSize: '11.5px' }}
+              onClick={onCreateGroup}
+            >
+              <Plus size={12} />
+              <span>New</span>
+            </button>
+          </div>
+          <div className="sidebar-scroll">
+            {groups.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className={`session-card ${g.id === activeGroupId ? 'active' : ''}`}
+                onClick={() => onSelectGroup(g.id)}
+              >
+                <span className="session-title">{g.name}</span>
+                <span className="session-meta">
+                  {g.chats.length} {g.chats.length === 1 ? 'conversation' : 'conversations'}
+                </span>
+              </button>
+            ))}
           </div>
         </>
       )}

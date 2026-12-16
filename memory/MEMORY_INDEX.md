@@ -4,7 +4,7 @@
 
 | Ámbito | Entradas Activas | Diario Canónico |
 | :--- | :---: | :--- |
-| `backend` | 6 (6 VERIFIED / 0 PROVISIONAL) | [`backend.md`](journals/backend.md) |
+| `backend` | 7 (7 VERIFIED / 0 PROVISIONAL) | [`backend.md`](journals/backend.md) |
 | `frontend` | 2 (2 VERIFIED / 0 PROVISIONAL) | [`frontend.md`](journals/frontend.md) |
 | `inference` | 3 (3 VERIFIED / 0 PROVISIONAL) | [`inference.md`](journals/inference.md) |
 | `infra` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`infra.md`](journals/infra.md) |
@@ -24,3 +24,4 @@
 - `QW4-EP-011` [V x1] El system prompt pedia `; ... $LASTEXITCODE` y la allowlist recha...
 - `QW4-EP-012` [V x1] Recalibracion en RTX 5090 (32 GB) con UD-IQ4_XS: nucleo entero en...
 - `QW4-EP-013` [V x1] English-first runtime and documentation migration; update generators and exact-message assertions.
+- `QW4-EP-014` [V x1] Leer conversaciones de Claude Code: mensajes en cola fuera de `user` y...

@@ -88,6 +88,7 @@ class LlamaClient:
         reasoning_effort: str = "low",
         temperature: float = 0.1,
         max_tokens: int = 8192,
+        json_schema: dict[str, Any] | None = None,
     ) -> AsyncIterator[dict[str, Any]]:
         """Emit incremental events and finally a 'done' event with StreamResult."""
         payload: dict[str, Any] = {
@@ -102,6 +103,8 @@ class LlamaClient:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
+        if json_schema:
+            payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "answer", "schema": json_schema}}
 
         acc_content: list[str] = []
         acc_reasoning: list[str] = []

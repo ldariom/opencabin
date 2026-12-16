@@ -13,7 +13,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .agent_loop import AgentOrchestrator
 from .approvals import ApprovalManager
+from .briefs import BriefService, create_briefs_router
+from .claude_sessions import ClaudeSessionIndex
 from .config import Settings
+from .conversations import ConversationCatalog
+from .groups import create_groups_router
 from .llm_client import LlamaClient
 from .models import (
     ChatTurnRequest,
@@ -96,6 +100,11 @@ def create_app(
     app.state.approvals = approvals
     app.state.orchestrator = orchestrator
     app.state.hub = hub
+
+    catalog = ConversationCatalog(storage, ClaudeSessionIndex())
+    briefs = BriefService(storage, catalog, llama, orchestrator.inference_lock, cfg.ctx_size)
+    app.include_router(create_groups_router(storage, catalog))
+    app.include_router(create_briefs_router(briefs))
 
     @app.get("/api/health")
     async def health() -> dict[str, Any]:

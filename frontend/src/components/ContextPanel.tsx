@@ -7,6 +7,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { BriefView } from './BriefView';
 import { CopyButton, MarkdownWithCopy } from './MarkdownWithCopy';
 import type {
   CommandApproval,
@@ -26,6 +27,7 @@ interface ContextPanelProps {
   onDecideDiff: (diffId: string, decision: DecisionType) => Promise<void>;
   onRevertDiff: (diffId: string) => Promise<void>;
   onDecideCommand: (approvalId: string, decision: DecisionType) => Promise<void>;
+  onRetryBrief: () => void;
 }
 
 function UnifiedDiffView({ diffText }: { diffText: string }) {
@@ -56,6 +58,7 @@ export function ContextPanel({
   onDecideDiff,
   onRevertDiff,
   onDecideCommand,
+  onRetryBrief,
 }: ContextPanelProps) {
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
 
@@ -259,6 +262,8 @@ export function ContextPanel({
               Click a file in the explorer or a saved plan to preview it
               here.
             </p>
+          ) : viewer.kind === 'brief' ? (
+            <BriefView title={viewer.title} state={viewer.state} onRetry={onRetryBrief} />
           ) : viewer.kind === 'file' ? (
             <>
               <div className="action-card-header" style={{ padding: '4px 2px' }}>

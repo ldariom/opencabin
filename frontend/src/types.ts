@@ -152,7 +152,66 @@ export interface Telemetry {
 export type ViewerTarget =
   | { kind: 'file'; path: string; content: string }
   | { kind: 'artifact'; artifact: Artifact }
+  | { kind: 'brief'; title: string | null; state: BriefState | null }
   | null;
+
+export type ChatAgent = 'claude' | 'qwen';
+
+export interface ChatModel {
+  id: string;
+  label: string;
+  agent: ChatAgent;
+}
+
+/** A saved conversation, named by the agent that keeps it and its id. */
+export interface ConversationRef {
+  agent: ChatAgent;
+  conversation_id: string;
+}
+
+export interface Conversation {
+  id: string;
+  agent: ChatAgent;
+  title: string;
+  folder: string;
+  origin: string;
+  updated_at: string;
+}
+
+export interface GroupChat extends ConversationRef {
+  id: string;
+  model: string;
+  title: string;
+  folder: string;
+  origin: string;
+  in_scope: boolean;
+  available: boolean;
+  updated_at: string | null;
+}
+
+export interface ChatGroup {
+  id: string;
+  name: string;
+  chats: GroupChat[];
+}
+
+export interface GroupChatInput {
+  model: string;
+  conversation_id: string;
+  in_scope: boolean;
+}
+
+export interface BriefPoint {
+  text: string;
+  turn: number | null;
+}
+
+export interface BriefState extends ConversationRef {
+  status: 'preparing' | 'ready' | 'stale' | 'empty' | 'offline' | 'error' | 'missing';
+  brief: { goal: string; decisions: BriefPoint[]; status: string; pending: BriefPoint[] } | null;
+  partial: boolean;
+  error: string | null;
+}
 
 export type RunPhase =
   | 'prefill'

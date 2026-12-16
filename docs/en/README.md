@@ -1,26 +1,26 @@
 # opencabin
 
-**A local harness for your frontier agent.** It retrieves context on your machine, trims it, and hands it to the agent when the agent needs it, so that fewer tokens go into searching and reading.
+**A local cabin for working with your coding agents.** You choose which agent does the work, local or remote, and around the chat you have tools to follow the conversation and keep its context.
 
 It is based on [GraviQwen 4](https://github.com/0utKast/graviqwen4-local) by [0utKast](https://github.com/0utKast) and remains a fork of that project. It retains the original MIT license and copyright notice.
 
-> **Status:** the local agent and its visual interface, inherited from GraviQwen 4, work today. Delivering context to a frontier agent is still being designed.
+> **Status:** the local agent and its visual interface, inherited from GraviQwen 4, work today. So does the **Chats** tab, added by opencabin: it groups conversations and prepares a brief of each one. Claude Code does not receive those briefs yet. The rest is still being designed.
 
 **Language:** The [Spanish README](../../README.md) at the repository root is the primary version. This is its concise English counterpart. Additional documentation is available in [English](./) and [Spanish](../es/). Historical benchmark JSON and persistent-memory journals retain their original evidence.
 
 ## The idea
 
-A frontier agent such as Claude Code or Codex spends many tokens getting its bearings: it searches for files, opens them whole, and reads long output. opencabin goes around it **like a suit of armor**: it does not replace the agent or decide for it, but the agent reaches the task with its context already prepared.
+| Part | What it is | Works today | In design |
+| --- | --- | --- | --- |
+| **Cabin** | Where you work | Project, sessions, chat, changes, and approvals | Choosing the agent for each session |
+| **Agent** | Whoever does the work | Qwen, on your machine | Claude Code, with your own installation and account |
+| **Tools** | What helps you while you talk | Automatic summary of very long sessions, and conversation groups with a brief of each one | A summary of each turn, and delivery of the briefs to the rest of the group |
 
-| Step | What it does | Status |
-| --- | --- | --- |
-| **Retrieve** | Gathers files, search results, command output, and screenshots | Works for the local agent |
-| **Trim** | Keeps what affects the task, along with its source | Partial: summarizes long conversations and cuts output |
-| **Authorize** | Checks what may leave your machine | Partial: approves commands and file changes |
-| **Deliver** | Gives the context to the agent at the moment it will use it | In design |
-| **Measure** | Compares the agent's tokens with and without opencabin | In design |
+Conversations in the same group will share their context: whichever one you write in, the agent will know what has been done and decided in the others.
 
-The harness is local, but the frontier agent is not: whatever it receives will leave your machine for its provider. The [project vision](vision.md) explains each step, the limits, and the open decisions.
+The Chats tab reads the conversations that Claude Code saves on your machine, without changing them. The local model prepares the briefs, and they are saved in `data/`, outside Git.
+
+With the local agent, content stays on your machine. With a remote one, whatever you send leaves for its provider. The [project vision](vision.md) explains each part, the limits, and the open decisions.
 
 **Security:** this local application does not authenticate access to its API or model server. The launch scripts bind to `127.0.0.1`; do not expose their ports to a network, tunnel, or proxy without adding appropriate access controls first.
 

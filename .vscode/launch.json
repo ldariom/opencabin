@@ -1,0 +1,68 @@
+{
+    // Starts the cabin from "Run and Debug" (F5): pick "Local environment".
+    // First time only: uv sync --directory backend, and npm install in frontend.
+    // Ports: frontend 3000, backend 8010, model 8080. They differ from the scripts (5173 and 8000)
+    // so that both can coexist with other local services. The backend only accepts web origins on 3000 and 5173.
+    "version": "0.2.0",
+    "compounds": [
+        {
+            "name": "Local environment",
+            "configurations": ["Model (llama-server)", "Backend (FastAPI)", "Frontend (Vite)"],
+            "stopAll": true,
+            "presentation": { "group": "1", "order": 1 }
+        },
+        {
+            // For interface work: it does not load the model, so it takes no VRAM.
+            "name": "Local environment (no model)",
+            "configurations": ["Backend (FastAPI)", "Frontend (Vite)"],
+            "stopAll": true,
+            "presentation": { "group": "1", "order": 2 }
+        }
+    ],
+    "configurations": [
+        {
+            // Uses config/llama_profile.local.json if present; otherwise, config/llama_profile.json.
+            "name": "Model (llama-server)",
+            "type": "node",
+            "request": "launch",
+            "runtimeExecutable": "powershell.exe",
+            "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/start_llama.ps1"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "presentation": { "group": "2", "order": 1 }
+        },
+        {
+            // Python breakpoints work. After changing the code, restart it with Ctrl+Shift+F5.
+            "name": "Backend (FastAPI)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["app.main:app", "--host", "127.0.0.1", "--port", "8010"],
+            "cwd": "${workspaceFolder}/backend",
+            "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+            "pythonArgs": ["-Xfrozen_modules=off"],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "presentation": { "group": "2", "order": 2 }
+        },
+        {
+            // Reloads by itself when the code changes, and opens the browser when it is ready.
+            "name": "Frontend (Vite)",
+            "type": "node",
+            "request": "launch",
+            "runtimeExecutable": "npm",
+            "runtimeArgs": ["run", "dev", "--", "--port", "3000", "--strictPort"],
+            "cwd": "${workspaceFolder}/frontend",
+            "env": { "VITE_API_BASE": "http://127.0.0.1:8010" },
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "serverReadyAction": {
+                "pattern": "ready in",
+                "uriFormat": "http://127.0.0.1:3000",
+                "action": "openExternally"
+            },
+            "presentation": { "group": "2", "order": 3 }
+        }
+    ]
+}

@@ -2,25 +2,25 @@
 
 > El [README principal en español](../../README.md) está en la raíz. También puedes [leerlo en inglés](../en/README.md).
 
-**Un arnés local para tu agente de frontera.** Recupera el contexto en tu equipo, lo adelgaza y se lo entrega al agente cuando le hace falta, para que gaste menos tokens en buscar y leer.
+**Una cabina local para trabajar con tus agentes de programación.** Eliges qué agente hace el trabajo, local o remoto, y alrededor del chat tienes herramientas para seguir la conversación y conservar su contexto.
 
 Está basado en [GraviQwen 4](https://github.com/0utKast/graviqwen4-local), de [0utKast](https://github.com/0utKast), y sigue siendo un fork de ese proyecto. Conserva la misma licencia MIT y el aviso de derechos de autor original.
 
-> **Estado:** hoy funciona el agente local con su cabina visual, que viene de GraviQwen 4. La entrega de contexto a un agente de frontera está en diseño.
+> **Estado:** hoy funcionan el agente local con su cabina visual, que vienen de GraviQwen 4, y la pestaña **Chats**, que añade opencabin: agrupa conversaciones y prepara una ficha de cada una. Claude Code todavía no recibe esas fichas. Lo demás está en diseño.
 
 ## La idea
 
-Un agente de frontera, como Claude Code o Codex, gasta muchos tokens en orientarse: busca archivos, los abre enteros y lee salidas largas. opencabin se coloca a su alrededor **como una armadura**: no lo sustituye ni decide por él, pero hace que llegue a la tarea con el contexto ya preparado.
+| Pieza | Qué es | Funciona hoy | En diseño |
+| :--- | :--- | :--- | :--- |
+| **Cabina** | Donde trabajas | Proyecto, sesiones, chat, cambios y aprobaciones | Elegir el agente de cada sesión |
+| **Agente** | Quien hace el trabajo | Qwen, en tu equipo | Claude Code, con tu instalación y tu cuenta |
+| **Herramientas** | Lo que te ayuda mientras conversas | Resumen automático de las sesiones muy largas, y grupos de conversaciones con su ficha | Resumen de cada turno y entrega de las fichas al resto del grupo |
 
-| Paso | Qué hace | Estado |
-| :--- | :--- | :--- |
-| **Recuperar** | Reúne archivos, búsquedas, salidas de comandos y capturas | Funciona para el agente local |
-| **Adelgazar** | Se queda con lo que afecta a la tarea y conserva la fuente | Parcial: resume conversaciones largas y corta salidas |
-| **Autorizar** | Comprueba qué puede salir de tu equipo | Parcial: aprueba comandos y cambios de archivos |
-| **Entregar** | Da el contexto al agente en el momento en que lo va a usar | En diseño |
-| **Medir** | Compara los tokens del agente con y sin opencabin | En diseño |
+Las conversaciones de un mismo grupo compartirán su contexto: escribas en la que escribas, el agente sabrá qué se ha hecho y decidido en las demás.
 
-El arnés es local, pero el agente de frontera no: lo que se le entregue saldrá de tu equipo hacia su proveedor. La [visión del proyecto](vision.md) explica cada paso, los límites y las decisiones abiertas.
+La pestaña Chats lee las conversaciones que Claude Code guarda en tu equipo, sin modificarlas. Las fichas las prepara el modelo local y se guardan en `data/`, fuera de Git.
+
+Con el agente local, el contenido se queda en tu equipo. Con uno remoto, lo que le envíes saldrá hacia su proveedor. La [visión del proyecto](vision.md) explica cada pieza, los límites y las decisiones abiertas.
 
 **Seguridad:** esta aplicación local no incorpora autenticación para la API ni el servidor del modelo. Los lanzadores limitan la escucha a `127.0.0.1`; no expongas sus puertos a la red ni la publiques mediante túneles o proxies sin añadir antes un control de acceso adecuado.
 
@@ -177,7 +177,7 @@ Push-Location .\frontend; npx tsc --noEmit; if ($LASTEXITCODE -eq 0) { npm run b
 
 ```text
 ├── assets/                   # Icono .ico y portada WebP
-├── backend/                  # API FastAPI, loop agéntico, herramientas, SQLite y 18 tests
+├── backend/                  # API FastAPI, loop agéntico, herramientas, SQLite y 34 tests
 ├── benchmarks/               # Resultados calibrados de Fase 0 y métricas JSON
 ├── config/                   # Perfil de referencia llama_profile.json (+ perfil local opcional)
 ├── frontend/                 # Interfaz React 18 + Vite + TypeScript (cabina visual)

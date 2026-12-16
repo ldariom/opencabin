@@ -52,7 +52,7 @@ class AgentOrchestrator:
         self.storage = storage
         self.llama = llama_client
         self.approvals = approvals
-        self._inference_lock = asyncio.Lock()
+        self.inference_lock = asyncio.Lock()
         self._cancel_events: dict[str, asyncio.Event] = {}
         self._running_sessions: set[str] = set()
 
@@ -355,7 +355,7 @@ class AgentOrchestrator:
             last_tool_sig: tuple[str, str] | None = None
             repeat_count = 0
 
-            async with self._inference_lock:
+            async with self.inference_lock:
                 for iteration in range(1, self.settings.max_iterations + 1):
                     if cancel_ev.is_set():
                         await emit_event({"type": "run_cancelled", "iteration": iteration})
